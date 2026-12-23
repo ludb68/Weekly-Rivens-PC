@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Warframe Weekly Riven Market (PC)</title>
+  <title>星际战甲 每周裂罅市场（PC）</title>
   <style>
     :root {
       --bg: #090d16;
@@ -25,7 +25,7 @@
 
     body {
       margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -205,6 +205,19 @@
       color: var(--accent);
     }
 
+    thead th.sorted {
+      color: var(--accent);
+    }
+
+    thead th.sorted::after {
+      content: '▾';
+      margin-left: 6px;
+    }
+
+    thead th.sorted[data-dir="asc"]::after {
+      content: '▴';
+    }
+
     tbody tr {
       border-bottom: 1px solid var(--border);
       transition: background-color 0.15s ease;
@@ -305,12 +318,12 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>WARFRAME // WEEKLY RIVEN MARKET (PC)</h1>
-        <p>Live weekly trade telemetry from Digital Extremes' official PC Riven dataset</p>
+        <h1>星际战甲 // 每周裂罅市场（PC）</h1>
+        <p>数据来自 Digital Extremes 官方 PC 裂罅交易统计</p>
       </div>
       <div class="badge-status">
         <span class="dot" id="status-dot"></span>
-        <span id="status-text">Fetching weeklyRivensPC.json...</span>
+        <span id="status-text">正在获取 weeklyRivensPC.json ...</span>
       </div>
     </header>
 
@@ -318,80 +331,79 @@
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">Matching Entries</div>
+        <div class="stat-label">匹配条目</div>
         <div class="stat-value" id="stat-count">--</div>
-        <div class="stat-sub" id="stat-total">Out of -- total</div>
+        <div class="stat-sub" id="stat-total">共 -- 条</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Highest Avg Price</div>
+        <div class="stat-label">最高均价</div>
         <div class="stat-value" id="stat-top-price">--</div>
         <div class="stat-sub" id="stat-top-weapon">--</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Highest Trade Share</div>
+        <div class="stat-label">最高交易占比</div>
         <div class="stat-value" id="stat-top-pop">--</div>
         <div class="stat-sub" id="stat-pop-weapon">--</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Filtered Median Avg</div>
+        <div class="stat-label">筛选后中位均价</div>
         <div class="stat-value" id="stat-median">--</div>
-        <div class="stat-sub">Platinum (Avg)</div>
+        <div class="stat-sub">白金（均价）</div>
       </div>
     </div>
 
     <div class="controls">
-      <input type="text" id="search-input" placeholder="Search weapon or Riven type (e.g., Torid, Glaive, Melee)..." />
+      <input type="text" id="search-input" placeholder="搜索武器或裂罅类型（如 Torid、Glaive、近战）..." />
       <select id="type-filter">
-        <option value="ALL">All Riven Types</option>
+        <option value="ALL">全部裂罅类型</option>
       </select>
       <select id="roll-filter">
-        <option value="ALL">Unrolled & Rerolled</option>
-        <option value="UNROLLED">Unrolled Only</option>
-        <option value="REROLLED">Rerolled Only</option>
+        <option value="ALL">已洗 &amp; 未洗</option>
+        <option value="UNROLLED">仅未洗</option>
+        <option value="REROLLED">仅已洗</option>
       </select>
       <select id="sort-select">
-        <option value="pop-desc">Sort: Popularity (High → Low)</option>
-        <option value="avg-desc">Sort: Avg Price (High → Low)</option>
-        <option value="avg-asc">Sort: Avg Price (Low → High)</option>
-        <option value="median-desc">Sort: Median Price (High → Low)</option>
-        <option value="max-desc">Sort: Max Price (High → Low)</option>
-        <option value="name-asc">Sort: Weapon Name (A → Z)</option>
+        <option value="pop-desc">排序：人气（降序）</option>
       </select>
-      <button id="refresh-btn" title="Reload live JSON">Refresh</button>
+      <button id="refresh-btn" title="重新拉取实时数据">刷新</button>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th data-sort="name">Weapon / Item</th>
-            <th data-sort="itemType">Riven Type</th>
-            <th data-sort="rerolled">Roll State</th>
-            <th data-sort="pop">Popularity</th>
-            <th data-sort="avg">Avg (p)</th>
-            <th data-sort="median">Median (p)</th>
-            <th data-sort="min">Min (p)</th>
-            <th data-sort="max">Max (p)</th>
-            <th data-sort="stddev">Std Dev</th>
+            <th data-sort="name">武器 / 物品</th>
+            <th data-sort="itemType">裂罅类型</th>
+            <th data-sort="rerolled">洗练状态</th>
+            <th data-sort="pop">人气</th>
+            <th data-sort="avg">均价 (p)</th>
+            <th data-sort="median">中位价 (p)</th>
+            <th data-sort="min">最低 (p)</th>
+            <th data-sort="max">最高 (p)</th>
+            <th data-sort="stddev">标准差</th>
           </tr>
         </thead>
         <tbody id="riven-tbody">
           <tr>
-            <td colspan="9" class="empty-state">Loading weekly Riven data...</td>
+            <td colspan="9" class="empty-state">正在加载每周裂罅数据...</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <footer>
-      Data source: <a href="https://www-static.warframe.com/repos/weeklyRivensPC.json" target="_blank" rel="noopener">www-static.warframe.com/repos/weeklyRivensPC.json</a>
+      数据来源：<a href="https://www-static.warframe.com/repos/weeklyRivensPC.json" target="_blank" rel="noopener">www-static.warframe.com/repos/weeklyRivensPC.json</a>
     </footer>
   </div>
 
   <script>
     const DATA_URL = 'https://www-static.warframe.com/repos/weeklyRivensPC.json';
-    // Fallback CORS proxy if direct browser fetch is blocked by origin policy
-    const CORS_FALLBACK_URL = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(DATA_URL);
+    // Fallback CORS proxies, only used if the direct fetch is blocked.
+    const CORS_PROXIES = [
+      url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+      url => 'https://corsproxy.io/?url=' + encodeURIComponent(url)
+    ];
+    const FETCH_TIMEOUT_MS = 15000;
 
     let allRivens = [];
 
@@ -404,6 +416,115 @@
     const elStatusText = document.getElementById('status-text');
     const elError = document.getElementById('error-banner');
 
+    // The live feed is served as a JavaScript object literal (unquoted keys,
+    // single-quoted strings), so JSON.parse() rejects it outright. Try strict
+    // JSON first, then normalise the literal into JSON before parsing.
+    function parseFeed(text) {
+      try {
+        return JSON.parse(text);
+      } catch (strictErr) {
+        return JSON.parse(looseLiteralToJson(text));
+      }
+    }
+
+    function looseLiteralToJson(src) {
+      const isIdStart = c => /[A-Za-z_$]/.test(c);
+      const isIdPart = c => /[A-Za-z0-9_$]/.test(c);
+      const LITERAL_WORDS = new Map([['true', 'true'], ['false', 'false'], ['null', 'null']]);
+      const NON_FINITE = new Set(['undefined', 'NaN', 'Infinity']);
+      let out = '';
+      let i = 0;
+      const n = src.length;
+
+      while (i < n) {
+        const ch = src[i];
+
+        // '...' or "..." -> JSON string
+        if (ch === "'" || ch === '"') {
+          const quote = ch;
+          let j = i + 1;
+          let buf = '';
+          while (j < n) {
+            const c = src[j];
+            if (c === '\\') {
+              const e = src[j + 1];
+              if (e === 'n') { buf += '\n'; j += 2; continue; }
+              if (e === 't') { buf += '\t'; j += 2; continue; }
+              if (e === 'r') { buf += '\r'; j += 2; continue; }
+              if (e === 'u') {
+                buf += String.fromCharCode(parseInt(src.slice(j + 2, j + 6), 16));
+                j += 6;
+                continue;
+              }
+              buf += e; // \' \" \\ \/ and any other escaped char
+              j += 2;
+              continue;
+            }
+            if (c === quote) break;
+            buf += c;
+            j += 1;
+          }
+          out += JSON.stringify(buf);
+          i = j + 1;
+          continue;
+        }
+
+        // bare identifier: either an unquoted key or a literal word
+        if (isIdStart(ch)) {
+          let j = i;
+          while (j < n && isIdPart(src[j])) j += 1;
+          const word = src.slice(i, j);
+          let k = j;
+          while (k < n && /\s/.test(src[k])) k += 1;
+          if (src[k] === ':') {
+            out += JSON.stringify(word); // unquoted object key
+          } else if (LITERAL_WORDS.has(word)) {
+            out += LITERAL_WORDS.get(word);
+          } else if (NON_FINITE.has(word)) {
+            out += 'null';
+          } else {
+            out += JSON.stringify(word);
+          }
+          i = j;
+          continue;
+        }
+
+        // numbers (and NaN-ish junk handled above)
+        if (ch === '-' || ch === '+' || ch === '.' || (ch >= '0' && ch <= '9')) {
+          let j = i;
+          while (j < n && /[0-9eE+\-.]/.test(src[j])) j += 1;
+          const num = src.slice(i, j).replace(/^\+/, '');
+          out += /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(num) ? num : '0';
+          i = j;
+          continue;
+        }
+
+        out += ch;
+        i += 1;
+      }
+
+      // Tolerate trailing commas so the result is valid JSON.
+      return out.replace(/,\s*([}\]])/g, '$1');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function fetchText(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     function formatPlat(val) {
       if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
       return Number(val).toLocaleString(undefined, { maximumFractionDigits: 1 }) + 'p';
@@ -414,13 +535,31 @@
       return Number(val).toFixed(2) + '%';
     }
 
+    // 裂罅类型英文 → 中文（筛选值仍用原始英文，仅显示层翻译）
+    const TYPE_LABELS = {
+      'Rifle Riven Mod': '步枪',
+      'Melee Riven Mod': '近战',
+      'Shotgun Riven Mod': '霰弹枪',
+      'Pistol Riven Mod': '手枪',
+      'Kitgun Riven Mod': '组合枪',
+      'Zaw Riven Mod': '扎乌',
+      'Archgun Riven Mod': '空战枪'
+    };
+
+    function typeLabelOf(itemType) {
+      if (TYPE_LABELS[itemType]) return TYPE_LABELS[itemType];
+      return String(itemType).replace(/\s*Riven Mod\s*$/i, '') || '未知';
+    }
+
     function normalizeRecord(raw) {
-      const name = raw.compatibility || 'Veiled Riven';
+      const name = raw.compatibility || '未揭示裂罅';
       const isVeiled = !raw.compatibility;
+      const itemType = raw.itemType || 'Unknown';
       return {
         name,
         isVeiled,
-        itemType: raw.itemType || 'Unknown',
+        itemType,
+        typeLabel: typeLabelOf(itemType),
         rerolled: Boolean(raw.rerolled),
         pop: Number(raw.pop ?? 0),
         avg: Number(raw.avg ?? 0),
@@ -433,34 +572,39 @@
 
     function populateTypeDropdown(items) {
       const current = elType.value;
-      const types = Array.from(new Set(items.map(i => i.itemType))).sort();
-      elType.innerHTML = '<option value="ALL">All Riven Types</option>' +
-        types.map(t => `<option value="${t}">${t}</option>`).join('');
-      if (types.includes(current)) {
+      const seen = new Map();
+      items.forEach(item => {
+        if (!seen.has(item.itemType)) seen.set(item.itemType, item.typeLabel);
+      });
+      const types = Array.from(seen, ([value, label]) => ({ value, label }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hans-CN'));
+      elType.innerHTML = '<option value="ALL">全部裂罅类型</option>' +
+        types.map(t => `<option value="${escapeHtml(t.value)}">${escapeHtml(t.label)}</option>`).join('');
+      if (types.some(t => t.value === current)) {
         elType.value = current;
       }
     }
 
     function updateSummaryCards(filtered) {
       document.getElementById('stat-count').textContent = filtered.length.toLocaleString();
-      document.getElementById('stat-total').textContent = `Out of ${allRivens.length.toLocaleString()} total entries`;
+      document.getElementById('stat-total').textContent = `共 ${allRivens.length.toLocaleString()} 条记录`;
 
       if (filtered.length === 0) {
         document.getElementById('stat-top-price').textContent = '—';
-        document.getElementById('stat-top-weapon').textContent = 'No matches';
+        document.getElementById('stat-top-weapon').textContent = '无匹配';
         document.getElementById('stat-top-pop').textContent = '—';
-        document.getElementById('stat-pop-weapon').textContent = 'No matches';
+        document.getElementById('stat-pop-weapon').textContent = '无匹配';
         document.getElementById('stat-median').textContent = '—';
         return;
       }
 
       const topPriceItem = filtered.reduce((best, cur) => cur.avg > best.avg ? cur : best, filtered[0]);
       document.getElementById('stat-top-price').textContent = formatPlat(topPriceItem.avg);
-      document.getElementById('stat-top-weapon').textContent = `${topPriceItem.name} (${topPriceItem.rerolled ? 'Rerolled' : 'Unrolled'})`;
+      document.getElementById('stat-top-weapon').textContent = `${topPriceItem.name}（${topPriceItem.rerolled ? '已洗' : '未洗'}）`;
 
       const topPopItem = filtered.reduce((best, cur) => cur.pop > best.pop ? cur : best, filtered[0]);
       document.getElementById('stat-top-pop').textContent = formatPop(topPopItem.pop);
-      document.getElementById('stat-pop-weapon').textContent = `${topPopItem.name} (${topPopItem.rerolled ? 'Rerolled' : 'Unrolled'})`;
+      document.getElementById('stat-pop-weapon').textContent = `${topPopItem.name}（${topPopItem.rerolled ? '已洗' : '未洗'}）`;
 
       const sortedAvg = [...filtered].map(i => i.avg).sort((a, b) => a - b);
       const mid = Math.floor(sortedAvg.length / 2);
@@ -470,52 +614,103 @@
       document.getElementById('stat-median').textContent = formatPlat(medianAvg);
     }
 
+    // ---- sorting -------------------------------------------------------
+    const SORT_FIELDS = [
+      { key: 'pop', label: '人气' },
+      { key: 'avg', label: '均价' },
+      { key: 'median', label: '中位价' },
+      { key: 'min', label: '最低价' },
+      { key: 'max', label: '最高价' },
+      { key: 'stddev', label: '标准差' },
+      { key: 'name', label: '武器名' },
+      { key: 'itemType', label: '裂罅类型' },
+      { key: 'rerolled', label: '洗练状态' }
+    ];
+    const NUMERIC_SORT_KEYS = new Set(['pop', 'avg', 'median', 'min', 'max', 'stddev', 'rerolled']);
+    const DEFAULT_SORT = { key: 'pop', dir: 'desc' };
+
+    function buildSortOptions() {
+      elSort.innerHTML = SORT_FIELDS.map(f =>
+        `<option value="${f.key}-desc">排序：${f.label}（降序）</option>` +
+        `<option value="${f.key}-asc">排序：${f.label}（升序）</option>`
+      ).join('');
+      elSort.value = `${DEFAULT_SORT.key}-${DEFAULT_SORT.dir}`;
+    }
+
+    function readSortState() {
+      const parts = String(elSort.value || '').split('-');
+      const key = SORT_FIELDS.some(f => f.key === parts[0]) ? parts[0] : DEFAULT_SORT.key;
+      const dir = parts[1] === 'asc' ? 'asc' : 'desc';
+      return { key, dir };
+    }
+
+    function sortValue(item, key) {
+      if (key === 'name') return item.name.toLowerCase();
+      if (key === 'itemType') return item.itemType.toLowerCase();
+      if (key === 'rerolled') return item.rerolled ? 1 : 0;
+      return Number(item[key]) || 0;
+    }
+
+    function compareItems(a, b, key, dir) {
+      const va = sortValue(a, key);
+      const vb = sortValue(b, key);
+      let diff = (typeof va === 'string' || typeof vb === 'string')
+        ? String(va).localeCompare(String(vb))
+        : va - vb;
+      if (diff === 0 && key !== 'name') diff = a.name.localeCompare(b.name);
+      return dir === 'asc' ? diff : -diff;
+    }
+
+    function syncSortIndicators() {
+      const { key, dir } = readSortState();
+      document.querySelectorAll('thead th[data-sort]').forEach(th => {
+        const active = th.dataset.sort === key;
+        th.classList.toggle('sorted', active);
+        if (active) {
+          th.dataset.dir = dir;
+        } else {
+          delete th.dataset.dir;
+        }
+      });
+    }
+
     function render() {
       const query = elSearch.value.trim().toLowerCase();
       const typeVal = elType.value;
       const rollVal = elRoll.value;
-      const sortVal = elSort.value;
+      const { key: sortKey, dir: sortDir } = readSortState();
 
       let filtered = allRivens.filter(item => {
         if (typeVal !== 'ALL' && item.itemType !== typeVal) return false;
         if (rollVal === 'UNROLLED' && item.rerolled) return false;
         if (rollVal === 'REROLLED' && !item.rerolled) return false;
         if (query) {
-          const hay = `${item.name} ${item.itemType}`.toLowerCase();
+          const hay = `${item.name} ${item.itemType} ${item.typeLabel}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
       });
 
-      filtered.sort((a, b) => {
-        switch (sortVal) {
-          case 'avg-desc': return b.avg - a.avg;
-          case 'avg-asc': return a.avg - b.avg;
-          case 'median-desc': return b.median - a.median;
-          case 'max-desc': return b.max - a.max;
-          case 'name-asc': return a.name.localeCompare(b.name);
-          case 'pop-desc':
-          default: return b.pop - a.pop;
-        }
-      });
+      filtered.sort((a, b) => compareItems(a, b, sortKey, sortDir));
 
       updateSummaryCards(filtered);
+      syncSortIndicators();
 
       if (filtered.length === 0) {
-        elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">No Riven records match your current filters.</td></tr>';
+        elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">没有符合当前筛选条件的裂罅记录。</td></tr>';
         return;
       }
 
       elTbody.innerHTML = filtered.map(item => `
         <tr>
           <td class="weapon-name">
-            ${item.name}
-            ${item.isVeiled ? '<span class="tag veiled" style="margin-left:6px;">Veiled</span>' : ''}
+            ${escapeHtml(item.name)}
+            ${item.isVeiled ? '<span class="tag veiled" style="margin-left:6px;">未揭示</span>' : ''}
           </td>
-          <td><span class="tag">${item.itemType}</span></td>
+          <td><span class="tag">${escapeHtml(item.typeLabel)}</span></td>
           <td>
             <span class="roll-badge ${item.rerolled ? 'roll-rerolled' : 'roll-unrolled'}">
-              ${item.rerolled ? 'Rerolled' : 'Unrolled'}
+              ${item.rerolled ? '已洗' : '未洗'}
             </span>
           </td>
           <td>${formatPop(item.pop)}</td>
@@ -531,50 +726,44 @@
     async function loadRivens() {
       elError.style.display = 'none';
       elStatusDot.classList.remove('live');
-      elStatusText.textContent = 'Fetching weeklyRivensPC.json...';
+      elStatusText.textContent = '正在获取 weeklyRivensPC.json ...';
 
-      try {
-        let response;
+      const sources = [DATA_URL, ...CORS_PROXIES.map(build => build(DATA_URL))];
+      let lastError = null;
+
+      for (const url of sources) {
         try {
-          response = await fetch(DATA_URL);
-          if (!response.ok) throw new Error('Direct fetch returned ' + response.status);
-        } catch (directErr) {
-          response = await fetch(CORS_FALLBACK_URL);
-          if (!response.ok) throw new Error('Proxy fetch returned ' + response.status);
+          const json = parseFeed(await fetchText(url));
+          if (!Array.isArray(json) || json.length === 0) throw new Error('数据格式异常');
+
+          allRivens = json.filter(r => r && typeof r === 'object').map(normalizeRecord);
+          populateTypeDropdown(allRivens);
+          render();
+
+          elStatusDot.classList.add('live');
+          elStatusText.textContent = `实时 • 已加载 ${allRivens.length.toLocaleString()} 条记录`;
+          return;
+        } catch (err) {
+          lastError = err;
         }
-
-        const json = await response.json();
-        if (!Array.isArray(json)) throw new Error('Unexpected JSON structure');
-
-        allRivens = json.map(normalizeRecord);
-        populateTypeDropdown(allRivens);
-        render();
-
-        elStatusDot.classList.add('live');
-        elStatusText.textContent = `Live • ${allRivens.length.toLocaleString()} records loaded`;
-      } catch (err) {
-        elStatusText.textContent = 'Failed to load feed';
-        elError.style.display = 'block';
-        elError.textContent = `Could not load weeklyRivensPC.json (${err.message}). If opening directly from disk, serve via GitHub Pages or a local web server.`;
-        elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">Unable to retrieve live Riven data.</td></tr>';
       }
+
+      elStatusText.textContent = '数据加载失败';
+      elError.style.display = 'block';
+      elError.textContent = `无法加载 weeklyRivensPC.json（${lastError ? lastError.message : '未知错误'}）。如果是直接从磁盘打开，请改用 GitHub Pages 或本地 HTTP 服务器访问。`;
+      elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">无法获取实时裂罅数据。</td></tr>';
     }
 
     // Column header quick-sorting
     document.querySelectorAll('thead th[data-sort]').forEach(th => {
       th.addEventListener('click', () => {
         const key = th.dataset.sort;
-        const map = {
-          name: 'name-asc',
-          pop: 'pop-desc',
-          avg: 'avg-desc',
-          median: 'median-desc',
-          max: 'max-desc'
-        };
-        if (map[key]) {
-          elSort.value = map[key];
-          render();
-        }
+        const current = readSortState();
+        const dir = current.key === key
+          ? (current.dir === 'desc' ? 'asc' : 'desc')
+          : (NUMERIC_SORT_KEYS.has(key) ? 'desc' : 'asc');
+        elSort.value = `${key}-${dir}`;
+        render();
       });
     });
 
@@ -584,6 +773,7 @@
     elSort.addEventListener('change', render);
     document.getElementById('refresh-btn').addEventListener('click', loadRivens);
 
+    buildSortOptions();
     loadRivens();
   </script>
 </body>
